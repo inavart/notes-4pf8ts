@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive,nosnippet"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self' 'unsafe-inline';style-src 'unsafe-inline';img-src data: blob:;font-src data:;connect-src 'self';base-uri 'none';form-action 'none'">
+<title>Вход</title><link rel="icon" href="data:,">
+<style>
+:root{color-scheme:light dark;--bg:#f6f7f5;--panel:#fff;--ink:#1b2421;--mut:#5b6863;--line:#cfd7d2;--acc:#0b6e63;--on:#fff;--warn:#a34412}
+@media(prefers-color-scheme:dark){:root{--bg:#111715;--panel:#1a2220;--ink:#e8eeeb;--mut:#9aaaa4;--line:#3a4843;--acc:#5cc7b8;--on:#10201c;--warn:#f0a27a}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,system-ui,sans-serif}
+main{max-width:520px;margin:0 auto;padding:calc(24px + env(safe-area-inset-top)) 16px 32px}h1{font-size:24px;line-height:1.2;margin:0 0 14px}p{margin:0 0 12px}
+label{display:block;margin:0 0 6px}input[type=password],input[type=text]{width:100%;min-height:48px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font-size:16px;padding:8px 12px}
+.b{display:inline-block;min-height:48px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:inherit;padding:11px 18px;margin:12px 8px 0 0;text-decoration:none;cursor:pointer}.b.main{background:var(--acc);border-color:var(--acc);color:var(--on)}.b:disabled{opacity:.6}
+.card{display:block;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin:0 0 10px;color:inherit;text-decoration:none}.card b{color:var(--acc)}.mut{color:var(--mut);font-size:14px}.err{color:var(--warn);min-height:24px;margin:12px 0 0}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}[hidden]{display:none!important}
+</style></head><body><main id="m"><h1 id="t">Вход</h1>
+<form id="f"><input type="text" name="username" autocomplete="username" value="guest" hidden><label for="p">Пароль</label><input id="p" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required><button class="b main" id="go">Открыть</button><button class="b" type="button" id="eye" aria-pressed="false">Показать пароль</button></form>
+<div id="l"></div><p class="err" id="e" role="alert"></p></main>
+<script>
+(()=>{const M={"v":"c6d59a2c","salt":"F9HG3US+rnhoAeqe1MUIPQ==","iter":600000,"wrap":"Vkx8q74xtE/dWNNpx+wECR1fwY2a7K94HN5m4EuShcIcmcSDwDMjP+PHgLJBbHTuHh3ppEpvRPudXzK+","list":"Sr9EelWq6WrwIXoa0uRQJwsl6xSXENoCZ+/XvS9Ifh5GKgIB9nIVM0XMCHaZg7iSyPTO3Phnni8d7GCq0I1yAyI4cAUmu5gffPk2++xA1V06qclOAbPZJbo8N925WXa/3fOXPvet1bD69P/vwfKFJy8VefYeTGW29pP5Ov7jg47aIaxuT/ROWH+X9w2fqQLn/GqAlVeWIrZi2cNz+YIWXZPFcy3uqTJ8E+VDtW1SDJsqpiyvvHF6e0TtH2sC7nlPda1t30pjl6efojGxc1cJ0NzsFxkBZ4PIUCd0s1nw/vnCg2aTSWP2n7rLKLgQRhyzN3Fagoxc6Ox6nMfAe5Z/3EDdjropv9lAQGV9XUbSIvqRDPIf8T7vmrnKFtNrUaNWt7vmxtW2ajAJ4ok1OQ57eWBrRul6vwN3cjtqyZY4daooPk5dZ1jDdA3W8U6k7fNKxyrrMbHP5OfvD7Y9Tb3vt+DuWHYpnbRsV+kxX1xqgPG1Wa+VTlCoSfsNyzncCKDzbfna+KimJ1G0WWNSSSEYYso8AuMxhS+EbTYo6h9KjaaoyIAr/7PsJy14lzBpb5aZWltaIp9Yi0UJ35FPkdg33C4mCtFyFg/m4UBq3Yz31Z4+GnkHIYdjbi32r5E1asJ/aQ2gGF61mmEo6g=="},$=i=>document.getElementById(i),un=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),S=sessionStorage,SK='k:'+M.v;
+const imp=r=>crypto.subtle.importKey('raw',r,'AES-GCM',false,['decrypt']),dec=async(k,b)=>new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},k,b.slice(12)));
+const gun=async b=>new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()),txt=b=>new TextDecoder().decode(b);
+// страница из памяти браузера («назад» после выхода): пока ключа нет, ничего не показываем и грузим форму входа заново
+const G=k=>{const h=document.documentElement.style;addEventListener('pagehide',()=>{h.visibility='hidden'});addEventListener('pageshow',e=>{if(!e.persisted)return;if(sessionStorage.getItem(k))h.visibility='';else location.reload()})},guard='('+G+')('+JSON.stringify(SK)+')';G(SK);
+const b64=u=>btoa(String.fromCharCode(...u));
+async function unlock(pw){const norm=pw.toLowerCase().replace(/[\s\u2010-\u2015\u2212-]/g,''),b=await crypto.subtle.importKey('raw',new TextEncoder().encode(norm),'PBKDF2',false,['deriveKey']);
+const w=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:un(M.salt),iterations:M.iter},b,{name:'AES-GCM',length:256},false,['decrypt']);return dec(w,un(M.wrap))}
+async function show(raw){const k=await imp(raw),L=JSON.parse(txt(await gun(await dec(k,un(M.list))))),id=new URLSearchParams(location.search).get('p'),f=L.flatMap(x=>x.files).find(x=>x.id===id);
+if(!f){$('f').hidden=true;$('t').textContent='Отчёты';document.title='Отчёты';$('l').innerHTML='';for(const x of L){const h=document.createElement('h2');h.style.cssText='font-size:18px;margin:22px 0 4px';h.textContent=x.title;const n=document.createElement('p');n.className='mut';n.textContent=x.note;$('l').append(h,n);for(const y of x.files){const a=document.createElement('a');a.className='card';a.href='?p='+y.id;a.innerHTML='<b></b><div class="mut"></div>';a.firstChild.textContent=y.name;a.lastChild.textContent=y.hint;$('l').append(a)}}
+const q=document.createElement('button');q.className='b';q.textContent='Выйти';q.onclick=()=>{S.clear();document.documentElement.style.visibility='hidden';location.replace(location.pathname)};$('l').append(q);return}
+$('f').hidden=true;$('t').textContent='Открываю…';const r=await fetch(f.id+'.bin?'+f.h);if(!r.ok)throw Error('net');const d=await gun(await dec(k,new Uint8Array(await r.arrayBuffer())));
+if(f.kind==='pdf'){const u=URL.createObjectURL(new Blob([d],{type:'application/pdf'}));$('t').textContent=f.name;document.title='Отчёт';$('l').innerHTML='<a class="b main" id="o">Открыть PDF</a><a class="b" id="s">Сохранить файл</a><p style="margin-top:20px"><a class="b" href="./">‹ К списку</a></p>';$('o').href=$('s').href=u;$('s').download='otchet.pdf';return}
+const back='<div style="padding:calc(10px + env(safe-area-inset-top)) 16px 0;max-width:860px;margin:0 auto"><a href="'+location.pathname+'" style="display:inline-block;padding:8px 0;min-height:40px">‹ К списку отчётов</a></div>';
+let h=txt(d).replace(/<title>[^<]*<\/title>/,'<title>Отчёт</title><meta name="robots" content="noindex,nofollow">');h=h.replace('<body>',()=>'<body>'+back+'<script>'+guard+'<\/script>');document.open();document.write(h);document.close()}
+$('f').onsubmit=async e=>{e.preventDefault();$('e').textContent='';$('go').disabled=true;$('go').textContent='Проверяю…';let raw;try{raw=await unlock($('p').value)}catch{$('e').textContent='Пароль не подошёл. Проверьте и введите ещё раз.';$('p').focus()}
+if(raw){try{S.setItem(SK,b64(raw))}catch{}try{await show(raw)}catch{$('t').textContent='Вход';$('f').hidden=false;$('e').textContent='Не удалось загрузить. Проверьте интернет и попробуйте ещё раз.'}}const g=$('go');if(g){g.disabled=false;g.textContent='Открыть'}};
+$('eye').onclick=()=>{const o=$('p').type==='password';$('p').type=o?'text':'password';$('eye').setAttribute('aria-pressed',o);$('eye').textContent=o?'Скрыть пароль':'Показать пароль'};
+if(!window.DecompressionStream||!crypto.subtle)$('e').textContent='Этот браузер слишком старый. Откройте в Safari на iOS 16.4 или новее.';
+else{const s=S.getItem(SK);if(s)show(un(s)).catch(()=>{$('t').textContent='Вход';$('f').hidden=false;$('e').textContent='Не удалось загрузить. Обновите страницу или введите пароль ещё раз.'})}
+window._x={SK,un,imp,dec,gun,txt}})();
+</script></body></html>
